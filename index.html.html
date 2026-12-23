@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormosaLingo AI — Học Tiếng Trung Đài Loan</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                        tc: ['Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        emeraldBrand: { DEFAULT: '#10B981', dark: '#059669', light: '#D1FAE5' },
+                        amberBrand: { DEFAULT: '#F59E0B', dark: '#D97706', light: '#FEF3C7' },
+                        blueBrand: { DEFAULT: '#3B82F6', dark: '#2563EB', light: '#DBEAFE' },
+                        roseBrand: { DEFAULT: '#F43F5E', dark: '#E11D48', light: '#FFE4E6' },
+                        indigoBrand: { DEFAULT: '#6366F1', dark: '#4F46E5', light: '#E0E7FF' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #F8FAFC; }
+        .btn-3d { transition: transform 0.08s ease, border-bottom-width 0.08s ease, background-color 0.15s ease; }
+        .btn-3d:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 0px !important; margin-top: 3px; }
+        @keyframes popIn { 0% { transform: scale(0.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .animate-pop { animation: popIn 0.2s ease-out forwards; }
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col md:flex-row">
+
+    <!-- LEFT SIDEBAR (Desktop) / BOTTOM NAV (Mobile) -->
+    <aside class="fixed bottom-0 left-0 right-0 md:static md:w-64 lg:w-72 bg-white border-t-2 md:border-t-0 md:border-r-2 border-slate-200 z-30 flex md:flex-col justify-between p-1.5 md:p-5 shrink-0">
+        <div class="w-full">
+            <!-- Brand Logo -->
+            <div class="hidden md:flex items-center gap-3 px-2 mb-6 mt-1">
+                <div class="w-11 h-11 rounded-2xl bg-emeraldBrand border-b-4 border-emeraldBrand-dark text-white flex items-center justify-center font-tc font-black text-2xl shadow-sm">台</div>
+                <div>
+                    <div class="font-black text-xl text-emeraldBrand tracking-tight leading-none">FormosaLingo</div>
+                    <div class="text-[11px] font-extrabold text-indigoBrand mt-1 flex items-center gap-1">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span>AI 台灣華語系統</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex md:flex-col justify-around md:justify-start gap-1 md:gap-1.5 w-full">
+                <button type="button" onclick="switchView('learn')" id="nav-learn" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 font-extrabold text-[10px] md:text-sm transition-all">
+                    <i class="fa-solid fa-map-location-dot text-base md:text-lg text-emeraldBrand"></i>
+                    <span id="lbl-nav-learn">Lộ trình</span>
+                </button>
+                <button type="button" onclick="switchView('pinyin')" id="nav-pinyin" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 font-extrabold text-[10px] md:text-sm transition-all">
+                    <i class="fa-solid fa-wave-square text-base md:text-lg text-blueBrand"></i>
+                    <span id="lbl-nav-pinyin">Pinyin</span>
+                </button>
+                <button type="button" onclick="switchView('vocab')" id="nav-vocab" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 font-extrabold text-[10px] md:text-sm transition-all">
+                    <i class="fa-solid fa-layer-group text-base md:text-lg text-amberBrand"></i>
+                    <span id="lbl-nav-vocab">Thẻ từ 3D</span>
+                </button>
+                <button type="button" onclick="switchView('ai')" id="nav-ai" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 font-extrabold text-[10px] md:text-sm transition-all">
+                    <i class="fa-solid fa-robot text-base md:text-lg text-indigoBrand"></i>
+                    <span id="lbl-nav-ai">Trung tâm AI</span>
+                </button>
+                <button type="button" onclick="switchView('profile')" id="nav-profile" class="nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 font-extrabold text-[10px] md:text-sm transition-all">
+                    <i class="fa-solid fa-id-card text-base md:text-lg text-blueBrand"></i>
+                    <span id="lbl-nav-profile">Hồ sơ & ID</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- Desktop Active Profile Mini Card -->
+        <div class="hidden md:block bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 mt-4 space-y-3">
+            <div class="flex items-center gap-2.5">
+                <div id="sb-avatar" class="w-10 h-10 rounded-2xl bg-blueBrand-light border border-blueBrand/30 flex items-center justify-center text-xl">🐻</div>
+                <div class="min-w-0 flex-1">
+                    <div id="sb-name" class="font-black text-sm text-slate-900 truncate">Học viên</div>
+                    <div id="sb-id" class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-slate-200 font-mono font-black text-[10px] text-slate-700">FL-000000</div>
+                </div>
+            </div>
+            <button type="button" onclick="openQuickSwitchModal()" class="w-full py-2 rounded-xl bg-white border border-slate-200 hover:border-blueBrand hover:text-blueBrand text-center text-xs font-extrabold text-slate-600 transition-colors">
+                <i class="fa-solid fa-users-gear mr-1"></i><span id="lbl-sb-switch">Đổi ID / Sao lưu</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="flex-1 flex flex-col min-h-screen pb-20 md:pb-0">
+
+        <!-- STICKY TOP HEADER -->
+        <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b-2 border-slate-200 px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Left: Language Switcher + Active ID Badge -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" onclick="setLanguage('vi')" id="lang-vi" class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all">VI</button>
+                    <button type="button" onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all">EN</button>
+                    <button type="button" onclick="setLanguage('ja')" id="lang-ja" class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black transition-all">JA</button>
+                </div>
+
+                <!-- Clickable Active User ID Badge -->
+                <button type="button" onclick="switchView('profile')" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blueBrand-light border border-slate-200 hover:border-blueBrand/40 transition-colors">
+                    <i class="fa-solid fa-id-badge text-blueBrand text-xs"></i>
+                    <span id="hdr-id" class="font-mono font-black text-xs text-slate-700">FL-000000</span>
+                </button>
+            </div>
+
+            <!-- Center/Right: Live Study Timer with Pause/Resume + Stats -->
+            <div class="flex items-center gap-1.5 sm:gap-3">
+                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blueBrand-light/60 border border-blueBrand/30">
+                    <span id="hdr-timer-dot" class="w-2 h-2 rounded-full bg-emeraldBrand animate-pulse"></span>
+                    <span id="hdr-timer" class="font-mono font-black text-xs text-slate-800">00:00</span>
+                    <button type="button" onclick="toggleTimerPause()" class="px-2 py-0.5 rounded-lg bg-white hover:bg-blueBrand hover:text-white border border-blueBrand/30 text-blueBrand-dark font-black text-[10px] transition-colors flex items-center gap-1">
+                        <i id="hdr-timer-icon" class="fa-solid fa-pause"></i>
+                        <span id="hdr-timer-lbl" class="hidden md:inline">Tạm dừng</span>
+                    </button>
+                </div>
+
+                <div class="hidden sm:flex items-center gap-1 font-black text-xs sm:text-sm text-amberBrand-dark" title="Streak">
+                    <i class="fa-solid fa-fire text-amberBrand"></i><span id="stat-streak">1</span>
+                </div>
+                <div class="hidden md:flex items-center gap-1 font-black text-xs sm:text-sm text-indigoBrand" title="XP">
+                    <i class="fa-solid fa-bolt"></i><span id="stat-xp">0</span>
+                </div>
+                <button type="button" onclick="refillHearts()" class="flex items-center gap-1 font-black text-xs sm:text-sm text-roseBrand bg-roseBrand-light/70 hover:bg-roseBrand-light px-2.5 py-1 rounded-xl transition-colors" title="Hearts">
+                    <i class="fa-solid fa-heart"></i><span id="stat-hearts">5</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-2.5 rounded-2xl shadow-xl font-bold text-xs sm:text-sm flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+            <i class="fa-solid fa-circle-check text-emeraldBrand"></i><span id="toast-msg">OK</span>
+        </div>
+
+        <!-- VIEW 1: 6-UNIT LEARNING PATH (18 Lessons) -->
+        <main id="view-learn" class="view-section flex-1 max-w-2xl w-full mx-auto px-4 py-6 space-y-6">
+            <div class="bg-emeraldBrand-light/70 border-2 border-emeraldBrand/30 rounded-3xl p-4 sm:p-5 flex items-center gap-4">
+                <div class="w-14 h-14 shrink-0 rounded-2xl bg-white border-2 border-emeraldBrand/20 flex items-center justify-center text-3xl shadow-sm">🐻</div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-[11px] font-black uppercase text-emeraldBrand-dark tracking-wider">Formosa Bear</div>
+                    <p id="lbl-hero-msg" class="text-sm font-extrabold text-slate-800 mt-0.5">Chọn bài học trên lộ trình 6 chương để bắt đầu luyện tiếng Trung Phồn thể Đài Loan!</p>
+                </div>
+                <button type="button" onclick="speakTaiwan('加油！一起學台灣華語！')" class="w-10 h-10 rounded-xl bg-white border-2 border-emeraldBrand/30 text-emeraldBrand hover:bg-emeraldBrand hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+            <div id="path-container" class="space-y-8 pb-8"></div>
+        </main>
+
+        <!-- VIEW 2: PINYIN & 4 TONES LAB -->
+        <main id="view-pinyin" class="view-section hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+            <div>
+                <h2 id="lbl-pinyin-title" class="text-2xl font-black text-slate-900">Phòng luyện Pinyin & 4 Thanh điệu</h2>
+                <p id="lbl-pinyin-sub" class="text-sm font-semibold text-slate-500">Chạm từng thẻ để nghe phát âm chuẩn Đài Loan (1.0x & 0.65x).</p>
+            </div>
+
+            <!-- 4 Tones Cards + Mini-game -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="tones-grid"></div>
+
+            <div class="bg-indigoBrand-light/60 border-2 border-indigoBrand/30 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <div class="text-xs font-black uppercase text-indigoBrand">Tone Listening Mini-Game</div>
+                    <div id="tone-game-prompt" class="font-extrabold text-slate-800 mt-1">Bấm nghe âm thanh rồi chọn đúng thanh 1, 2, 3 hoặc 4!</div>
+                    <div id="tone-game-fb" class="text-xs font-black mt-1"></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="playToneQuizAudio()" class="btn-3d px-4 py-2.5 rounded-xl bg-indigoBrand border-b-4 border-indigoBrand-dark text-white font-black text-xs">
+                        <i class="fa-solid fa-volume-high mr-1"></i><span id="lbl-tone-listen">Nghe</span>
+                    </button>
+                    <button type="button" onclick="guessTone(1)" class="btn-3d w-10 h-10 rounded-xl bg-white border-2 border-b-4 border-slate-200 font-black">1</button>
+                    <button type="button" onclick="guessTone(2)" class="btn-3d w-10 h-10 rounded-xl bg-white border-2 border-b-4 border-slate-200 font-black">2</button>
+                    <button type="button" onclick="guessTone(3)" class="btn-3d w-10 h-10 rounded-xl bg-white border-2 border-b-4 border-slate-200 font-black">3</button>
+                    <button type="button" onclick="guessTone(4)" class="btn-3d w-10 h-10 rounded-xl bg-white border-2 border-b-4 border-slate-200 font-black">4</button>
+                </div>
+            </div>
+
+            <!-- Initials & Finals Grid -->
+            <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 id="lbl-board-title" class="text-lg font-black text-slate-800">Thanh mẫu (聲母) & Vận mẫu (韻母)</h3>
+                    <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start">
+                        <button type="button" onclick="switchBoard('initials')" id="btn-tab-init" class="px-3 py-1.5 rounded-lg text-xs font-black bg-blueBrand text-white">聲母 Initials</button>
+                        <button type="button" onclick="switchBoard('finals')" id="btn-tab-fin" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500">韻母 Finals</button>
+                    </div>
+                </div>
+                <div id="pinyin-tip-box" class="bg-blueBrand-light/50 border border-blueBrand/30 rounded-2xl p-3 text-xs font-bold text-slate-700 flex items-center gap-3">
+                    <span id="pt-sym" class="w-9 h-9 rounded-xl bg-blueBrand text-white font-black flex items-center justify-center shrink-0">b</span>
+                    <div><span id="pt-ex" class="font-black text-blueBrand-dark">八 (bā)</span> — <span id="pt-tip">Chạm ô bất kỳ để xem mẹo phát âm.</span></div>
+                </div>
+                <div id="board-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+            </div>
+        </main>
+
+        <!-- VIEW 3: 3D FLASHCARDS -->
+        <main id="view-vocab" class="view-section hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+            <div>
+                <h2 id="lbl-vocab-title" class="text-2xl font-black text-slate-900">Sổ tay từ vựng 3D (Flashcards)</h2>
+                <p id="lbl-vocab-sub" class="text-sm font-semibold text-slate-500">Chạm vào thẻ để lật xem nghĩa và câu ví dụ thực tế tại Đài Loan.</p>
+            </div>
+            <div class="max-w-md mx-auto w-full space-y-4">
+                <div onclick="flipCard()" class="perspective-1000 cursor-pointer select-none">
+                    <div id="fc-inner" class="relative w-full h-72 transform-style-3d">
+                        <!-- Front -->
+                        <div class="absolute inset-0 backface-hidden bg-white border-2 border-b-[6px] border-slate-200 rounded-3xl p-6 flex flex-col items-center justify-between shadow-md">
+                            <div class="w-full flex justify-between text-xs font-black">
+                                <span id="fc-unit" class="px-3 py-1 rounded-full bg-blueBrand-light text-blueBrand-dark">Unit 1</span>
+                                <span id="fc-idx" class="text-slate-400">1 / 12</span>
+                            </div>
+                            <div class="text-center">
+                                <div id="fc-tc" class="font-tc font-black text-5xl text-slate-900 mb-2">你好</div>
+                                <div id="fc-py" class="text-xl font-black text-blueBrand">nǐ hǎo</div>
+                            </div>
+                            <div class="flex gap-2" onclick="event.stopPropagation()">
+                                <button type="button" onclick="speakTaiwan(FLASHCARDS[fcIdx].tc, 1.0)" class="btn-3d px-4 py-2 rounded-xl bg-blueBrand border-b-4 border-blueBrand-dark text-white font-black text-xs"><i class="fa-solid fa-volume-high mr-1"></i>1.0x</button>
+                                <button type="button" onclick="speakTaiwan(FLASHCARDS[fcIdx].tc, 0.65)" class="btn-3d px-4 py-2 rounded-xl bg-blueBrand-light border-b-4 border-blueBrand/30 text-blueBrand-dark font-black text-xs"><i class="fa-solid fa-turtle mr-1"></i>0.65x</button>
+                            </div>
+                        </div>
+                        <!-- Back -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-emeraldBrand-light/60 border-2 border-b-[6px] border-emeraldBrand rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-md space-y-3">
+                            <span class="px-3 py-1 rounded-full bg-emeraldBrand text-white font-black text-xs uppercase">Meaning & Example</span>
+                            <div id="fc-mean" class="text-2xl font-black text-slate-900">Xin chào</div>
+                            <div class="bg-white/90 rounded-2xl p-3 border border-emeraldBrand/30 w-full">
+                                <div id="fc-extc" class="font-tc font-black text-base text-slate-800">你好！很高興認識你。</div>
+                                <div id="fc-expy" class="text-xs font-bold text-blueBrand mt-0.5">Nǐ hǎo! Hěn gāoxìng rènshi nǐ.</div>
+                                <div id="fc-extr" class="text-xs font-bold text-slate-500 mt-1">Xin chào! Rất vui được gặp bạn.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="prevCard()" class="btn-3d flex-1 py-3 rounded-2xl bg-white border-2 border-b-4 border-slate-200 font-black text-sm"><i class="fa-solid fa-arrow-left mr-1"></i><span id="lbl-prev">Trước</span></button>
+                    <button type="button" onclick="nextCard()" class="btn-3d flex-1 py-3 rounded-2xl bg-emeraldBrand border-b-4 border-emeraldBrand-dark text-white font-black text-sm"><span id="lbl-next">Tiếp</span><i class="fa-solid fa-arrow-right ml-1"></i></button>
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 4: AI CENTER (Roleplay + Character Breakdown + Gemini Key) -->
+        <main id="view-ai" class="view-section hidden flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 id="lbl-ai-title" class="text-2xl font-black text-slate-900">Trung tâm AI (Đài Loan)</h2>
+                    <p id="lbl-ai-sub" class="text-sm font-semibold text-slate-500">Hội thoại 4 bối cảnh thực tế, hỗ trợ micro zh-TW và công cụ Chiết tự AI.</p>
+                </div>
+                <button type="button" onclick="openAISettings()" class="btn-3d px-4 py-2.5 rounded-2xl bg-indigoBrand border-b-4 border-indigoBrand-dark text-white font-black text-xs uppercase self-start">
+                    <i class="fa-solid fa-key mr-1"></i>Gemini API Key
+                </button>
+            </div>
+
+            <!-- Sub-tabs: Roleplay vs Breakdown -->
+            <div class="flex bg-slate-200/70 p-1 rounded-2xl w-fit">
+                <button type="button" onclick="switchAITab('rp')" id="ai-tab-rp" class="px-4 py-2 rounded-xl text-xs font-black bg-white text-indigoBrand shadow-sm">AI Roleplay (4 Scenarios)</button>
+                <button type="button" onclick="switchAITab('bd')" id="ai-tab-bd" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600">Chiết tự AI (Breakdown)</button>
+            </div>
+
+            <!-- AI Roleplay Panel -->
+            <div id="ai-panel-rp" class="space-y-3">
+                <div id="rp-scenarios" class="flex gap-2 overflow-x-auto pb-1"></div>
+                <div id="rp-chat" class="min-h-[260px] max-h-[360px] overflow-y-auto bg-white border-2 border-slate-200 rounded-3xl p-4 space-y-3"></div>
+                <div id="rp-chips" class="flex gap-2 overflow-x-auto pb-1"></div>
+                <form onsubmit="handleRpSubmit(event)" class="flex gap-2">
+                    <button type="button" onclick="startVoiceInput()" id="rp-mic-btn" class="btn-3d w-12 h-12 rounded-2xl bg-roseBrand-light border-b-4 border-roseBrand/30 text-roseBrand font-black shrink-0" title="Speech Input (zh-TW)">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <input type="text" id="rp-input" placeholder="Nhập tiếng Trung hoặc Pinyin..." class="flex-1 h-12 px-4 rounded-2xl border-2 border-slate-200 focus:border-indigoBrand focus:outline-none font-bold text-sm bg-white">
+                    <button type="submit" class="btn-3d h-12 px-5 rounded-2xl bg-indigoBrand border-b-4 border-indigoBrand-dark text-white font-black text-sm"><i class="fa-solid fa-paper-plane"></i></button>
+                </form>
+            </div>
+
+            <!-- AI Character Breakdown Panel -->
+            <div id="ai-panel-bd" class="hidden bg-white border-2 border-slate-200 rounded-3xl p-5 space-y-4">
+                <div class="flex gap-2">
+                    <input type="text" id="bd-input" value="好" maxlength="4" placeholder="Nhập chữ Phồn thể (vd: 好, 喝, 站)..." class="flex-1 h-12 px-4 rounded-2xl border-2 border-slate-200 focus:border-indigoBrand focus:outline-none font-tc font-black text-lg bg-slate-50">
+                    <button type="button" onclick="analyzeCharacter()" class="btn-3d px-6 h-12 rounded-2xl bg-indigoBrand border-b-4 border-indigoBrand-dark text-white font-black text-xs uppercase">Phân tích</button>
+                </div>
+                <div id="bd-result" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm font-bold text-slate-700 space-y-2">
+                    Nhập một chữ Hán Phồn thể (ví dụ: <b>好</b>, <b>奶</b>, <b>喝</b>, <b>車</b>) để xem cấu tạo bộ thủ và mẹo nhớ.
+                </div>
+            </div>
+        </main>
+
+        <!-- VIEW 5: PROFILE, MULTI-USER ID & REAL LOGIN HISTORY -->
+        <main id="view-profile" class="view-section hidden flex-1 max-w-3xl w-full mx-auto px-4 py-6 space-y-6">
+            <!-- Profile Hero -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div id="pf-avatar" class="w-16 h-16 rounded-3xl bg-white/15 border-2 border-white/25 flex items-center justify-center text-4xl shrink-0">🐻</div>
+                    <div>
+                        <h2 id="pf-name" class="text-2xl font-black">Học viên</h2>
+                        <div class="mt-1.5 flex items-center gap-2 flex-wrap">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blueBrand/25 border border-blueBrand/50 text-sky-300 font-mono font-black text-sm">
+                                <i class="fa-solid fa-id-badge"></i><span id="pf-id">FL-000000</span>
+                            </span>
+                            <button type="button" onclick="copyText(user.id, 'Copied ID!')" class="px-3 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs"><i class="fa-regular fa-copy mr-1"></i>Copy</button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" onclick="openQuickSwitchModal()" class="btn-3d w-full sm:w-auto px-5 py-3 rounded-2xl bg-blueBrand border-b-4 border-blueBrand-dark text-white font-black text-xs uppercase shadow-md">
+                    <i class="fa-solid fa-users-gear mr-1"></i><span id="lbl-pf-manage">Quản lý nhiều ID</span>
+                </button>
+            </div>
+
+            <!-- Live Pauseable Study Timer Card -->
+            <div class="bg-blueBrand-light/50 border-2 border-blueBrand/30 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 rounded-2xl bg-blueBrand text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-solid fa-stopwatch"></i></div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="lbl-pf-time" class="text-xs font-black uppercase tracking-wider text-blueBrand-dark">Tổng thời gian học</span>
+                            <span id="pf-timer-badge" class="px-2 py-0.5 rounded-full bg-emeraldBrand text-white font-black text-[10px] uppercase">Đang đếm</span>
+                        </div>
+                        <div id="pf-total-time" class="text-3xl font-black font-mono text-slate-900 mt-0.5">00m 00s</div>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleTimerPause()" id="pf-timer-btn" class="btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amberBrand border-b-4 border-amberBrand-dark text-white font-black text-sm uppercase shadow-md flex items-center justify-center gap-2">
+                    <i id="pf-timer-icon" class="fa-solid fa-pause"></i><span id="pf-timer-lbl">Tạm dừng</span>
+                </button>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white border-2 border-amberBrand/30 rounded-2xl p-4 text-center">
+                    <div class="text-[11px] font-black uppercase text-amberBrand-dark">Total XP</div>
+                    <div id="pf-xp" class="text-2xl font-black text-amberBrand mt-1">0</div>
+                </div>
+                <div class="bg-white border-2 border-emeraldBrand/30 rounded-2xl p-4 text-center">
+                    <div id="lbl-pf-lessons" class="text-[11px] font-black uppercase text-emeraldBrand-dark">Bài đã học</div>
+                    <div id="pf-lessons" class="text-2xl font-black text-emeraldBrand-dark mt-1">0 / 18</div>
+                </div>
+                <div class="bg-white border-2 border-indigoBrand/30 rounded-2xl p-4 text-center">
+                    <div id="lbl-pf-sessions" class="text-[11px] font-black uppercase text-indigoBrand-dark">Lượt đăng nhập</div>
+                    <div id="pf-sessions-count" class="text-2xl font-black text-indigoBrand-dark mt-1">1</div>
+                </div>
+            </div>
+
+            <!-- REAL LOGIN HISTORY (2 Tabs) -->
+            <div class="bg-white border-2 border-slate-200 rounded-3xl p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-indigoBrand"></i>
+                        <span id="lbl-hist-title">Lịch sử đăng nhập thật</span>
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button type="button" onclick="setHistoryTab('sessions')" id="ht-sessions" class="px-3 py-1 rounded-lg text-xs font-black bg-white text-blueBrand shadow-sm">Từng phiên đăng nhập</button>
+                            <button type="button" onclick="setHistoryTab('daily')" id="ht-daily" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-500">Theo ngày</button>
+                        </div>
+                        <button type="button" onclick="clearEndedSessions()" class="px-2.5 py-1.5 rounded-xl bg-roseBrand-light text-roseBrand hover:bg-roseBrand hover:text-white text-[11px] font-black" title="Clear ended sessions">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="history-list" class="space-y-2.5 max-h-96 overflow-y-auto pr-1"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- QUICK SWITCH / MULTI-PROFILE MODAL -->
+    <div id="switch-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border-2 border-slate-200 animate-pop space-y-5 my-auto">
+            <div class="flex items-center justify-between">
+                <h3 id="lbl-modal-acc" class="font-black text-lg text-slate-900"><i class="fa-solid fa-users text-blueBrand mr-2"></i>Quản lý nhiều hồ sơ ID</h3>
+                <button type="button" onclick="closeQuickSwitchModal()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- Create New ID Profile -->
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+                <div class="flex gap-2">
+                    <select id="new-pf-avatar" class="px-2 py-2 rounded-xl border-2 border-slate-200 bg-white text-lg">
+                        <option>🐻</option><option>🧋</option><option>🐼</option><option>🦊</option><option>🐱</option><option>🐯</option>
+                    </select>
+                    <input type="text" id="new-pf-name" maxlength="20" placeholder="Tên hồ sơ mới..." class="flex-1 px-3 py-2 rounded-xl border-2 border-slate-200 focus:border-emeraldBrand focus:outline-none text-sm font-bold bg-white">
+                    <button type="button" onclick="createNewProfile()" class="btn-3d px-4 py-2 rounded-xl bg-emeraldBrand border-b-4 border-emeraldBrand-dark text-white font-black text-xs uppercase">+ Tạo ID</button>
+                </div>
+            </div>
+
+            <!-- Saved Profiles List -->
+            <div id="profiles-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+
+            <!-- Base64 Export / Import -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-2.5">
+                <div class="text-xs font-black uppercase text-slate-500"><i class="fa-solid fa-cloud-arrow-up text-blueBrand mr-1"></i>Sao lưu & Khôi phục mã (Base64)</div>
+                <textarea id="sync-code-box" rows="2" placeholder="Xuất mã hoặc dán mã sao lưu vào đây..." class="w-full p-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-white focus:border-blueBrand focus:outline-none"></textarea>
+                <div class="flex gap-2">
+                    <button type="button" onclick="exportBackupCode()" class="btn-3d flex-1 py-2.5 rounded-xl bg-blueBrand border-b-4 border-blueBrand-dark text-white font-black text-xs uppercase">Xuất & Copy</button>
+                    <button type="button" onclick="importBackupCode()" class="btn-3d flex-1 py-2.5 rounded-xl bg-amberBrand border-b-4 border-amberBrand-dark text-white font-black text-xs uppercase">Khôi phục</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GEMINI API SETTINGS MODAL -->
+    <div id="ai-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-slate-200 animate-pop space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-black text-lg text-slate-900"><i class="fa-solid fa-wand-magic-sparkles text-indigoBrand mr-2"></i>Cài đặt Gemini AI</h3>
+                <button type="button" onclick="closeAISettings()" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-400"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-3 rounded-2xl bg-emeraldBrand-light/60 text-emeraldBrand-dark text-xs font-extrabold">
+                Smart Demo Mode luôn hoạt động sẵn ngay cả khi chưa nhập API Key.
+            </div>
+            <input type="password" id="gemini-key-input" placeholder="AIzaSy... (Gemini API Key)" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigoBrand focus:outline-none text-sm font-bold">
+            <div class="flex gap-2">
+                <button type="button" onclick="saveGeminiKey('')" class="btn-3d px-4 py-2.5 rounded-xl border-2 border-b-4 border-slate-200 font-black text-xs uppercase">Xóa</button>
+                <button type="button" onclick="saveGeminiKey(document.getElementById('gemini-key-input').value.trim())" class="btn-3d flex-1 py-2.5 rounded-xl bg-indigoBrand border-b-4 border-indigoBrand-dark text-white font-black text-xs uppercase">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FULLSCREEN INTERACTIVE LESSON MODAL -->
+    <div id="lesson-stage" class="fixed inset-0 z-40 bg-white hidden flex flex-col">
+        <div class="max-w-3xl w-full mx-auto px-4 pt-5 pb-3 flex items-center gap-4">
+            <button type="button" onclick="exitLesson()" class="w-10 h-10 rounded-xl text-slate-400 hover:bg-slate-100 flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                <div id="lesson-prog" class="h-full bg-emeraldBrand rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+            <div class="font-black text-sm text-roseBrand"><i class="fa-solid fa-heart mr-1"></i><span id="lesson-hearts">5</span></div>
+        </div>
+        <div id="lesson-body" class="flex-1 max-w-2xl w-full mx-auto px-4 py-4 overflow-y-auto flex flex-col justify-center"></div>
+        <div id="lesson-footer" class="border-t-2 border-slate-200 bg-white px-4 py-4">
+            <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div id="lesson-fb" class="hidden flex-1 w-full text-sm font-bold"></div>
+                <button type="button" id="lesson-act-btn" onclick="handleLessonAction()" disabled class="btn-3d w-full sm:w-auto sm:min-w-[180px] ml-auto py-3.5 px-8 rounded-2xl bg-slate-200 border-b-4 border-slate-300 text-slate-400 font-black uppercase">Kiểm tra</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================= UTILITIES: AUDIO, CLIPBOARD, TIME =================
+        function speakTaiwan(text, rate = 1.0) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'zh-TW';
+            u.rate = rate;
+            const vs = window.speechSynthesis.getVoices();
+            const tw = vs.find(v => v.lang === 'zh-TW' || v.lang.includes('TW')) || vs.find(v => v.lang.startsWith('zh'));
+            if (tw) u.voice = tw;
+            window.speechSynthesis.speak(u);
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+        function copyText(txt, toastMsg = 'Copied!') {
+            const tmp = document.createElement('input');
+            tmp.value = txt;
+            document.body.appendChild(tmp);
+            tmp.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(tmp);
+            showToast(toastMsg);
+        }
+
+        function nowTimeStr() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+        }
+        function todayDateStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+        function fmtDur(sec) {
+            sec = Math.max(0, Math.floor(sec || 0));
+            const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+            if (h > 0) return `${h}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+            return `${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+        }
+        function fmtClock(sec) {
+            sec = Math.max(0, Math.floor(sec || 0));
+            const m = Math.floor(sec / 60), s = sec % 60;
+            return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        }
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('opacity-0', '-translate-y-2');
+            setTimeout(() => el.classList.add('opacity-0', '-translate-y-2'), 2400);
+        }
+
+        // ================= I18N (vi / en / ja) =================
+        const I18N = {
+            vi: {
+                navLearn: "Lộ trình", navPinyin: "Pinyin", navVocab: "Thẻ từ 3D", navAI: "Trung tâm AI", navProfile: "Hồ sơ & ID",
+                sbSwitch: "Đổi ID / Sao lưu", pause: "Tạm dừng", resume: "Tiếp tục", counting: "Đang đếm", paused: "Đã tạm dừng",
+                heroMsg: "Chọn bài học trên lộ trình 6 chương để bắt đầu luyện tiếng Trung Phồn thể Đài Loan!",
+                pinyinTitle: "Phòng luyện Pinyin & 4 Thanh điệu", pinyinSub: "Chạm từng thẻ để nghe phát âm chuẩn Đài Loan (1.0x & 0.65x).",
+                boardTitle: "Thanh mẫu (聲母) & Vận mẫu (韻母)", toneListen: "Nghe",
+                vocabTitle: "Sổ tay từ vựng 3D (Flashcards)", vocabSub: "Chạm vào thẻ để lật xem nghĩa và câu ví dụ thực tế tại Đài Loan.",
+                prev: "Trước", next: "Tiếp",
+                aiTitle: "Trung tâm AI (Đài Loan)", aiSub: "Hội thoại 4 bối cảnh thực tế, hỗ trợ micro zh-TW và công cụ Chiết tự AI.",
+                pfManage: "Quản lý nhiều ID", pfTime: "Tổng thời gian học", pfLessons: "Bài đã học", pfSessions: "Lượt đăng nhập",
+                histTitle: "Lịch sử đăng nhập thật", tabSessions: "Từng phiên đăng nhập", tabDaily: "Theo ngày",
+                statusActive: "Đang hoạt động", statusEnded: "Đã lưu",
+                modalAcc: "Quản lý nhiều hồ sơ ID",
+                btnCheck: "Kiểm tra", btnNext: "Tiếp tục", okMsg: "Chính xác! 太棒了!", badMsg: "Đáp án đúng:"
+            },
+            en: {
+                navLearn: "Path", navPinyin: "Pinyin", navVocab: "Flashcards", navAI: "AI Center", navProfile: "Profile & ID",
+                sbSwitch: "Switch ID / Sync", pause: "Pause", resume: "Resume", counting: "Counting", paused: "Paused",
+                heroMsg: "Pick a lesson on the 6-unit path to start mastering Taiwan Traditional Mandarin!",
+                pinyinTitle: "Pinyin & 4 Tones Lab", pinyinSub: "Tap any card to hear native Taiwan Mandarin (1.0x & 0.65x).",
+                boardTitle: "Initials (聲母) & Finals (韻母)", toneListen: "Listen",
+                vocabTitle: "3D Vocabulary Flashcards", vocabSub: "Tap to flip for meaning and real Taiwan example sentences.",
+                prev: "Prev", next: "Next",
+                aiTitle: "AI Center (Taiwan)", aiSub: "4 real-life roleplay scenarios, zh-TW voice input & AI character breakdown.",
+                pfManage: "Manage IDs", pfTime: "Total Study Time", pfLessons: "Lessons Done", pfSessions: "Login Sessions",
+                histTitle: "Real Login History", tabSessions: "Per Session", tabDaily: "Daily Summary",
+                statusActive: "Active", statusEnded: "Saved",
+                modalAcc: "Multi-Profile ID Manager",
+                btnCheck: "Check", btnNext: "Continue", okMsg: "Correct! 太棒了!", badMsg: "Correct answer:"
+            },
+            ja: {
+                navLearn: "学習マップ", navPinyin: "ピンイン", navVocab: "単語カード", navAI: "AIセンター", navProfile: "ID・履歴",
+                sbSwitch: "ID切替・同期", pause: "一時停止", resume: "再開", counting: "計測中", paused: "停止中",
+                heroMsg: "6ユニットの学習マップから台湾繁体字のレッスンを始めましょう！",
+                pinyinTitle: "ピンイン＆4声ラボ", pinyinSub: "カードをタップして台湾標準語(1.0x & 0.65x)を聞こう。",
+                boardTitle: "声母 (Initials) & 韻母 (Finals)", toneListen: "聞く",
+                vocabTitle: "3D単語カード", vocabSub: "カードをタップして意味と台湾の実用例文を確認。",
+                prev: "前へ", next: "次へ",
+                aiTitle: "AIセンター（台湾）", aiSub: "4つの実生活ロールプレイ、zh-TW音声入力、漢字分解ツール。",
+                pfManage: "ID管理", pfTime: "累計学習時間", pfLessons: "完了レッスン", pfSessions: "ログイン回数",
+                histTitle: "ログイン履歴", tabSessions: "セッション別", tabDaily: "日別合計",
+                statusActive: "オンライン", statusEnded: "保存済み",
+                modalAcc: "複数プロフィール・ID管理",
+                btnCheck: "確認", btnNext: "次へ", okMsg: "正解！太棒了!", badMsg: "正解："
+            }
+        };
+
+        // ================= DATA: 6 UNITS / 18 LESSONS =================
+        const UNITS = [
+            {
+                id: 'u1', color: 'emeraldBrand',
+                title: { vi: 'Chương 1: Thanh điệu & Chào hỏi', en: 'Unit 1: Tones & Greetings', ja: 'Unit 1：声調と挨拶' },
+                lessons: [
+                    { id: 'u1_l1', icon: 'fa-hand-sparkles', title: { vi: 'Xin chào', en: 'Hello', ja: 'こんにちは' }, qs: [
+                        { type: 'listen', audio: '你好', opts: [{ tc: '你好', py: 'nǐ hǎo', m: { vi: 'Xin chào', en: 'Hello', ja: 'こんにちは' }, ok: true }, { tc: '謝謝', py: 'xièxie', m: { vi: 'Cảm ơn', en: 'Thanks', ja: 'ありがとう' } }] },
+                        { type: 'culture', tc: '好', py: 'hǎo', prompt: { vi: 'Chữ 「好」 ghép từ 「女」 và 「子」, nghĩa là gì?', en: '「好」 combines 「女」 + 「子」. Meaning?', ja: '「好」は「女」＋「子」。意味は？' }, opts: [{ text: { vi: 'Tốt / Khỏe', en: 'Good / Well', ja: '良い・元気' }, ok: true }, { text: { vi: 'Xin lỗi', en: 'Sorry', ja: 'ごめんなさい' } }] }
+                    ]},
+                    { id: 'u1_l2', icon: 'fa-face-smile', title: { vi: 'Cảm ơn & Tạm biệt', en: 'Thanks & Bye', ja: '感謝と別れ' }, qs: [
+                        { type: 'pair', pairs: [['你好','Xin chào'],['謝謝','Cảm ơn'],['再見','Tạm biệt']] }
+                    ]},
+                    { id: 'u1_l3', icon: 'fa-comments', title: { vi: 'Xin lỗi lịch sự', en: 'Polite Sorry', ja: 'すみません' }, qs: [
+                        { type: 'build', target: '不好意思請問', m: { vi: 'Xin lỗi, cho hỏi...', en: 'Excuse me, may I ask...', ja: 'すみません、お尋ねします…' }, bank: ['請問','不好意思','謝謝'] }
+                    ]}
+                ]
+            },
+            {
+                id: 'u2', color: 'blueBrand',
+                title: { vi: 'Chương 2: Trà sữa & Chợ đêm', en: 'Unit 2: Bubble Tea & Night Market', ja: 'Unit 2：タピオカと夜市' },
+                lessons: [
+                    { id: 'u2_l1', icon: 'fa-mug-hot', title: { vi: 'Gọi trà sữa 50嵐', en: 'Order Milk Tea', ja: 'タピオカ注文' }, qs: [
+                        { type: 'build', target: '我要一杯珍珠奶茶', m: { vi: 'Tôi muốn 1 ly trà sữa trân châu', en: 'I want 1 bubble milk tea', ja: 'タピオカ1杯ください' }, bank: ['我要','珍珠奶茶','一杯'] }
+                    ]},
+                    { id: 'u2_l2', icon: 'fa-ice-cream', title: { vi: 'Đường & Đá', en: 'Sugar & Ice', ja: '甘さと氷' }, qs: [
+                        { type: 'listen', audio: '微糖去冰', opts: [{ tc: '微糖去冰', py: 'wéitáng qùbīng', m: { vi: 'Ít đường không đá', en: 'Light sugar no ice', ja: '微糖・氷なし' }, ok: true }, { tc: '全糖少冰', py: 'quántáng shǎobīng', m: { vi: 'Full đường ít đá', en: 'Full sugar less ice', ja: '甘め・氷少なめ' } }] }
+                    ]},
+                    { id: 'u2_l3', icon: 'fa-utensils', title: { vi: 'Chợ đêm Sĩ Lâm', en: 'Night Market', ja: '士林夜市' }, qs: [
+                        { type: 'listen', audio: '好吃', opts: [{ tc: '好吃', py: 'hǎochī', m: { vi: 'Rất ngon', en: 'Delicious', ja: '美味しい' }, ok: true }, { tc: '多少錢', py: 'duōshǎo qián', m: { vi: 'Bao nhiêu tiền?', en: 'How much?', ja: 'いくら？' } }] }
+                    ]}
+                ]
+            },
+            {
+                id: 'u3', color: 'amberBrand',
+                title: { vi: 'Chương 3: Số đếm & 7-11', en: 'Unit 3: Numbers & 7-11', ja: 'Unit 3：数字と7-11' },
+                lessons: [
+                    { id: 'u3_l1', icon: 'fa-arrow-up-1-9', title: { vi: 'Số đếm 1-10', en: 'Numbers 1-10', ja: '数字 1-10' }, qs: [
+                        { type: 'pair', pairs: [['一','1'],['五','5'],['十','10']] }
+                    ]},
+                    { id: 'u3_l2', icon: 'fa-coins', title: { vi: 'Hỏi giá tiền', en: 'Asking Price', ja: '値段を聞く' }, qs: [
+                        { type: 'build', target: '這個多少錢', m: { vi: 'Cái này bao nhiêu tiền?', en: 'How much is this?', ja: 'これはいくらですか？' }, bank: ['多少錢','這個','謝謝'] }
+                    ]},
+                    { id: 'u3_l3', icon: 'fa-receipt', title: { vi: 'Hóa đơn 7-11', en: '7-11 Receipt', ja: '7-11レシート' }, qs: [
+                        { type: 'culture', tc: '發票', py: 'fāpiào', prompt: { vi: 'Tại Đài Loan, hóa đơn 「發票」 dùng để làm gì?', en: 'What is a Taiwan 「發票」 receipt used for?', ja: '台湾のレシート「發票」の役割は？' }, opts: [{ text: { vi: 'Dò xổ số trúng thưởng', en: 'Lottery ticket', ja: '宝くじになる' }, ok: true }, { text: { vi: 'Vé tàu điện', en: 'Train ticket', ja: '電車の切符' } }] }
+                    ]}
+                ]
+            },
+            {
+                id: 'u4', color: 'indigoBrand',
+                title: { vi: 'Chương 4: Tàu điện MRT & Hỏi đường', en: 'Unit 4: MRT & Directions', ja: 'Unit 4：MRTと道案内' },
+                lessons: [
+                    { id: 'u4_l1', icon: 'fa-train-subway', title: { vi: 'Ga tàu MRT', en: 'MRT Station', ja: 'MRTの駅' }, qs: [
+                        { type: 'build', target: '請問捷運站在哪裡', m: { vi: 'Xin hỏi ga MRT ở đâu?', en: 'Where is the MRT station?', ja: 'MRTの駅はどこ？' }, bank: ['請問','在哪裡','捷運站'] }
+                    ]},
+                    { id: 'u4_l2', icon: 'fa-credit-card', title: { vi: 'Thẻ EasyCard', en: 'EasyCard', ja: '悠遊カード' }, qs: [
+                        { type: 'listen', audio: '悠遊卡', opts: [{ tc: '悠遊卡', py: 'yōuyóukǎ', m: { vi: 'Thẻ EasyCard', en: 'EasyCard', ja: '悠遊カード' }, ok: true }, { tc: '護照', py: 'hùzhào', m: { vi: 'Hộ chiếu', en: 'Passport', ja: 'パスポート' } }] }
+                    ]},
+                    { id: 'u4_l3', icon: 'fa-compass', title: { vi: 'Trái & Phải', en: 'Left & Right', ja: '左と右' }, qs: [
+                        { type: 'pair', pairs: [['左轉','Rẽ trái'],['右轉','Rẽ phải'],['直走','Đi thẳng']] }
+                    ]}
+                ]
+            },
+            {
+                id: 'u5', color: 'roseBrand',
+                title: { vi: 'Chương 5: Thời gian & Đời sống', en: 'Unit 5: Time & Daily Life', ja: 'Unit 5：時間と日常' },
+                lessons: [
+                    { id: 'u5_l1', icon: 'fa-clock', title: { vi: 'Mấy giờ rồi?', en: 'What time?', ja: '今何時？' }, qs: [
+                        { type: 'build', target: '現在幾點了', m: { vi: 'Bây giờ là mấy giờ?', en: 'What time is it now?', ja: '今何時ですか？' }, bank: ['現在','了','幾點'] }
+                    ]},
+                    { id: 'u5_l2', icon: 'fa-calendar-day', title: { vi: 'Hôm nay & Ngày mai', en: 'Today & Tomorrow', ja: '今日と明日' }, qs: [
+                        { type: 'pair', pairs: [['今天','Hôm nay'],['明天','Ngày mai'],['昨天','Hôm qua']] }
+                    ]},
+                    { id: 'u5_l3', icon: 'fa-sun', title: { vi: 'Thời tiết Đài Bắc', en: 'Taipei Weather', ja: '台北の天気' }, qs: [
+                        { type: 'listen', audio: '下雨了', opts: [{ tc: '下雨了', py: 'xiàyǔ le', m: { vi: 'Trời mưa rồi', en: 'It is raining', ja: '雨が降った' }, ok: true }, { tc: '好熱', py: 'hǎo rè', m: { vi: 'Nóng quá', en: 'So hot', ja: '暑い' } }] }
+                    ]}
+                ]
+            },
+            {
+                id: 'u6', color: 'emeraldBrand',
+                title: { vi: 'Chương 6: Giao tiếp thực tế', en: 'Unit 6: Real-life Communication', ja: 'Unit 6：実践会話' },
+                lessons: [
+                    { id: 'u6_l1', icon: 'fa-user-group', title: { vi: 'Giới thiệu bản thân', en: 'Self Intro', ja: '自己紹介' }, qs: [
+                        { type: 'build', target: '我從越南來', m: { vi: 'Tôi đến từ Việt Nam', en: 'I am from Vietnam', ja: 'ベトナムから来ました' }, bank: ['我','來','從越南'] }
+                    ]},
+                    { id: 'u6_l2', icon: 'fa-phone', title: { vi: 'Xin liên lạc LINE', en: 'Add LINE', ja: 'LINE交換' }, qs: [
+                        { type: 'listen', audio: '可以加你的LINE嗎', opts: [{ tc: '可以加你的LINE嗎', py: 'kěyǐ jiā nǐ de LINE ma', m: { vi: 'Cho tôi kết bạn LINE nhé?', en: 'Can I add your LINE?', ja: 'LINE追加していい？' }, ok: true }, { tc: '晚安', py: 'wǎnān', m: { vi: 'Chúc ngủ ngon', en: 'Good night', ja: 'おやすみ' } }] }
+                    ]},
+                    { id: 'u6_l3', icon: 'fa-trophy', title: { vi: 'Tổng kết thực chiến', en: 'Final Review', ja: '総まとめ' }, qs: [
+                        { type: 'pair', pairs: [['沒問題','Không vấn đề'],['真的嗎','Thật không?'],['辛苦了','Vất vả rồi']] }
+                    ]}
+                ]
+            }
+        ];
+
+        const TONES = [
+            { t: 1, tc: '媽', py: 'mā', m: { vi: 'Thanh 1 (Mẹ)', en: '1st (Mom)', ja: '第1声 (母)' } },
+            { t: 2, tc: '麻', py: 'má', m: { vi: 'Thanh 2 (Tê)', en: '2nd (Hemp)', ja: '第2声 (麻)' } },
+            { t: 3, tc: '馬', py: 'mǎ', m: { vi: 'Thanh 3 (Ngựa)', en: '3rd (Horse)', ja: '第3声 (馬)' } },
+            { t: 4, tc: '罵', py: 'mà', m: { vi: 'Thanh 4 (Mắng)', en: '4th (Scold)', ja: '第4声 (叱る)' } }
+        ];
+        const INITIALS = [
+            { sym: 'b', ex: '八 (bā)', tip: { vi: 'Giống p không bật hơi', en: 'Unaspirated p', ja: '無気音のパ' } },
+            { sym: 'p', ex: '怕 (pà)', tip: { vi: 'Bật hơi mạnh', en: 'Aspirated p', ja: '有気音のパ' } },
+            { sym: 'm', ex: '媽 (mā)', tip: { vi: 'Giống m tiếng Việt', en: 'Like English m', ja: 'マ行' } },
+            { sym: 'f', ex: '發 (fā)', tip: { vi: 'Giống ph', en: 'Like English f', ja: '英語のf' } },
+            { sym: 'd', ex: '大 (dà)', tip: { vi: 'Giống t không bật hơi', en: 'Unaspirated t', ja: '無気音のタ' } },
+            { sym: 't', ex: '他 (tā)', tip: { vi: 'Giống th bật hơi', en: 'Aspirated t', ja: '有気音のタ' } },
+            { sym: 'n', ex: '你 (nǐ)', tip: { vi: 'Giống n', en: 'Like English n', ja: 'ナ行' } },
+            { sym: 'l', ex: '來 (lái)', tip: { vi: 'Giống l', en: 'Like English l', ja: 'ラ行' } },
+            { sym: 'g', ex: '哥 (gē)', tip: { vi: 'Giống c/k không bật hơi', en: 'Unaspirated k', ja: '無気音のカ' } },
+            { sym: 'k', ex: '看 (kàn)', tip: { vi: 'Bật hơi kh', en: 'Aspirated k', ja: '有気音のカ' } },
+            { sym: 'h', ex: '好 (hǎo)', tip: { vi: 'Hơi giống kh nhẹ', en: 'Soft h', ja: 'ハ行' } },
+            { sym: 'j', ex: '家 (jiā)', tip: { vi: 'Gần giống ch/gi', en: 'Soft j', ja: 'ジ/チ' } }
+        ];
+        const FINALS = [
+            { sym: 'a', ex: '爸 (bà)', tip: { vi: 'Mở rộng miệng đọc a', en: 'Open ah', ja: 'ア' } },
+            { sym: 'o', ex: '我 (wǒ)', tip: { vi: 'Tròn môi uô', en: 'Rounded uo', ja: 'オ' } },
+            { sym: 'e', ex: '喝 (hē)', tip: { vi: 'Đọc gần giống ơ', en: 'Like uh', ja: '曖昧なオ' } },
+            { sym: 'i', ex: '一 (yī)', tip: { vi: 'Đọc i', en: 'Like ee', ja: 'イ' } },
+            { sym: 'u', ex: '五 (wǔ)', tip: { vi: 'Chúm môi u', en: 'Like oo', ja: 'ウ' } },
+            { sym: 'ü', ex: '女 (nǚ)', tip: { vi: 'Miệng u đọc i', en: 'Rounded ee', ja: '丸めたイ' } }
+        ];
+
+        const FLASHCARDS = [
+            { u: 1, tc: '你好', py: 'nǐ hǎo', m: { vi: 'Xin chào', en: 'Hello', ja: 'こんにちは' }, extc: '你好！很高興認識你。', expy: 'Nǐ hǎo! Hěn gāoxìng rènshi nǐ.', extr: { vi: 'Xin chào! Rất vui được gặp bạn.', en: 'Hello! Nice to meet you.', ja: 'こんにちは！よろしく。' } },
+            { u: 1, tc: '謝謝你', py: 'xièxie nǐ', m: { vi: 'Cảm ơn bạn', en: 'Thank you', ja: 'ありがとう' }, extc: '謝謝你的幫忙！', expy: 'Xièxie nǐ de bāngmáng!', extr: { vi: 'Cảm ơn bạn đã giúp đỡ!', en: 'Thanks for your help!', ja: '助かりました！' } },
+            { u: 2, tc: '珍珠奶茶', py: 'zhēnzhū nǎichá', m: { vi: 'Trà sữa trân châu', en: 'Bubble Milk Tea', ja: 'タピオカミルクティー' }, extc: '我要一杯珍珠奶茶，微糖去冰。', expy: 'Wǒ yào yī bēi zhēnzhū nǎichá, wéitáng qùbīng.', extr: { vi: '1 ly trà sữa trân châu ít đường không đá.', en: '1 bubble tea, light sugar no ice.', ja: 'タピオカ1杯、微糖氷なし。' } },
+            { u: 2, tc: '好吃', py: 'hǎochī', m: { vi: 'Ngon quá', en: 'Delicious', ja: '美味しい' }, extc: '台灣的牛肉麵很好吃！', expy: 'Táiwān de niúròumiàn hěn hǎochī!', extr: { vi: 'Mì bò Đài Loan rất ngon!', en: 'Taiwan beef noodles are delicious!', ja: '台湾の牛肉麺は美味しい！' } },
+            { u: 3, tc: '多少錢', py: 'duōshǎo qián', m: { vi: 'Bao nhiêu tiền?', en: 'How much?', ja: 'いくらですか？' }, extc: '請問這個多少錢？', expy: 'Qǐngwèn zhège duōshǎo qián?', extr: { vi: 'Xin hỏi cái này bao nhiêu tiền?', en: 'How much is this?', ja: 'これはいくらですか？' } },
+            { u: 4, tc: '悠遊卡', py: 'yōuyóukǎ', m: { vi: 'Thẻ EasyCard', en: 'EasyCard', ja: '悠遊カード' }, extc: '我可以刷悠遊卡嗎？', expy: 'Wǒ kěyǐ shuā yōuyóukǎ ma?', extr: { vi: 'Tôi quẹt thẻ EasyCard được không?', en: 'Can I tap EasyCard?', ja: '悠遊カード使えますか？' } }
+        ];
+
+        const ROLEPLAY = [
+            { id: 'boba', icon: '🧋', name: { vi: '50嵐 Trà sữa', en: '50嵐 Bubble Tea', ja: '50嵐 タピオカ' }, open: { tc: '你好！歡迎光臨 50嵐，請問想喝什麼？', py: 'Nǐ hǎo! Huānyíng guānglín 50lán, qǐngwèn xiǎng hē shénme?', t: { vi: 'Chào mừng đến 50嵐! Bạn uống gì ạ?', en: 'Welcome to 50嵐! What would you like to drink?', ja: '50嵐へようこそ！何をお飲みになりますか？' }, chips: ['我要一杯珍珠奶茶，微糖去冰。', '請問多少錢？'] } },
+            { id: 'market', icon: '🍢', name: { vi: 'Chợ đêm Sĩ Lâm', en: 'Shilin Market', ja: '士林夜市' }, open: { tc: '歡迎！雞排剛炸好很香喔，要辣嗎？', py: 'Huānyíng! Jīpái gāng zhà hǎo, yào là ma?', t: { vi: 'Gà rán mới chiên thơm lắm, ăn cay không?', en: 'Fresh fried chicken! Want it spicy?', ja: '揚げたてチキン！辛くしますか？' }, chips: ['我要一份雞排，小辣。', '不用辣，謝謝！'] } },
+            { id: 'mrt', icon: '🚇', name: { vi: 'Ga MRT Đài Bắc', en: 'Taipei MRT', ja: '台北MRT' }, open: { tc: '你好！請問你要去哪一站？', py: 'Nǐ hǎo! Qǐngwèn nǐ yào qù nǎ yī zhàn?', t: { vi: 'Xin chào! Bạn muốn đi ga nào?', en: 'Hello! Which station are you heading to?', ja: 'どちらの駅まで行かれますか？' }, chips: ['請問台北101怎麼去？', '我要買悠遊卡。'] } },
+            { id: '711', icon: '🏪', name: { vi: '7-Eleven', en: '7-Eleven', ja: '7-Eleven' }, open: { tc: '您好！總共 85 塊，需要袋子或發票嗎？', py: 'Nín hǎo! Zǒnggòng bāshíwǔ kuài, xūyào dàizi ma?', t: { vi: 'Tổng 85 tệ, cần túi hay hóa đơn không?', en: 'Total 85 dollars, need a bag or receipt?', ja: '合計85元です。袋はいりますか？' }, chips: ['不用袋子，我可以刷悠遊卡嗎？', '謝謝！'] } }
+        ];
+
+        const CHAR_DICT = {
+            '好': { py: 'hǎo', parts: '女 (nữ) + 子 (tử)', note: { vi: 'Người mẹ ôm con → tốt đẹp, khỏe mạnh.', en: 'Woman + child → good, well.', ja: '女と子 → 良い、元気。' } },
+            '奶': { py: 'nǎi', parts: '女 (nữ) + 乃', note: { vi: 'Liên quan đến sữa (奶茶: trà sữa).', en: 'Milk (奶茶: milk tea).', ja: 'ミルク（奶茶: ミルクティー）。' } },
+            '喝': { py: 'hē', parts: '口 (khẩu - miệng) + 曷', note: { vi: 'Có bộ 口 (miệng) → hành động uống.', en: 'Mouth radical 口 → to drink.', ja: '口へん → 飲む。' } },
+            '站': { py: 'zhàn', parts: '立 (lập - đứng) + 占', note: { vi: 'Có bộ 立 (đứng) → trạm dừng, ga tàu (捷運站).', en: 'Stand radical 立 → station.', ja: '立つ → 駅（捷運站）。' } }
+        };
+
+        // ================= MASTER MULTI-PROFILE & REAL LOGIN HISTORY =================
+        const MASTER_KEY = 'formosalingo_profiles_v1';
+        function genId() { return `FL-${Math.floor(100000 + Math.random() * 900000)}`; }
+
+        function newProfileData(name, avatar = '🐻', lang = 'vi') {
+            return {
+                id: genId(),
+                name: name || (lang === 'en' ? 'Taiwan Learner' : lang === 'ja' ? '台湾華語学習者' : 'Học viên'),
+                avatar,
+                createdAt: todayDateStr(),
+                lang,
+                xp: 0,
+                streak: 1,
+                hearts: 5,
+                completedLessons: [],
+                wrongWords: [],
+                totalSeconds: 0,
+                dailyLogs: {},
+                realLoginHistory: [],
+                geminiApiKey: ''
+            };
+        }
+
+        let store = null;
+        try { store = JSON.parse(localStorage.getItem(MASTER_KEY) || 'null'); } catch (e) {}
+        if (!store || !store.profiles || Object.keys(store.profiles).length === 0) {
+            const first = newProfileData('Học viên', '🐻', 'vi');
+            store = { activeId: first.id, profiles: { [first.id]: first } };
+            localStorage.setItem(MASTER_KEY, JSON.stringify(store));
+        }
+
+        let user = store.profiles[store.activeId] || Object.values(store.profiles)[0];
+        let activeSessionId = null;
+        let isPaused = false;
+        let timerHandle = null;
+        let historyTab = 'sessions';
+
+        function persistStore() {
+            store.activeId = user.id;
+            store.profiles[user.id] = user;
+            localStorage.setItem(MASTER_KEY, JSON.stringify(store));
+        }
+
+        function closeActiveSession() {
+            if (!activeSessionId || !Array.isArray(user.realLoginHistory)) return;
+            const s = user.realLoginHistory.find(x => x.sessionId === activeSessionId);
+            if (s) {
+                s.lastActiveAt = nowTimeStr();
+                s.status = 'ended';
+            }
+            persistStore();
+        }
+
+        function openNewRealSession() {
+            if (!Array.isArray(user.realLoginHistory)) user.realLoginHistory = [];
+            user.realLoginHistory.forEach(s => { if (s.status === 'active') s.status = 'ended'; });
+            activeSessionId = `ses_${Date.now()}_${Math.floor(Math.random()*1000)}`;
+            const t = nowTimeStr();
+            user.realLoginHistory.unshift({
+                sessionId: activeSessionId,
+                dateStr: todayDateStr(),
+                loginAt: t,
+                lastActiveAt: t,
+                durationSeconds: 0,
+                status: 'active'
+            });
+            persistStore();
+        }
+
+        window.addEventListener('beforeunload', closeActiveSession);
+        window.addEventListener('pagehide', closeActiveSession);
+
+        function startTimerLoop() {
+            if (timerHandle) clearInterval(timerHandle);
+            timerHandle = setInterval(() => {
+                if (isPaused) return;
+                const s = user.realLoginHistory.find(x => x.sessionId === activeSessionId);
+                if (s) {
+                    const t = nowTimeStr();
+                    const d = todayDateStr();
+                    s.durationSeconds = (s.durationSeconds || 0) + 1;
+                    s.lastActiveAt = t;
+                    user.totalSeconds = (user.totalSeconds || 0) + 1;
+                    user.dailyLogs[d] = (user.dailyLogs[d] || 0) + 1;
+
+                    document.getElementById('hdr-timer').textContent = fmtClock(s.durationSeconds);
+                    document.getElementById('pf-total-time').textContent = fmtDur(user.totalSeconds);
+                    const sdur = document.getElementById(`sdur-${s.sessionId}`);
+                    const send = document.getElementById(`send-${s.sessionId}`);
+                    if (sdur) sdur.textContent = fmtDur(s.durationSeconds);
+                    if (send) send.textContent = s.lastActiveAt;
+                    persistStore();
+                }
+            }, 1000);
+        }
+
+        function toggleTimerPause() {
+            isPaused = !isPaused;
+            updateTimerButtons();
+            showToast(isPaused ? 'Timer paused' : 'Timer resumed');
+        }
+
+        function updateTimerButtons() {
+            const t = I18N[user.lang];
+            document.getElementById('hdr-timer-icon').className = isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+            document.getElementById('hdr-timer-lbl').textContent = isPaused ? t.resume : t.pause;
+            document.getElementById('hdr-timer-dot').className = isPaused ? 'w-2 h-2 rounded-full bg-amberBrand' : 'w-2 h-2 rounded-full bg-emeraldBrand animate-pulse';
+            document.getElementById('pf-timer-badge').textContent = isPaused ? t.paused : t.counting;
+            document.getElementById('pf-timer-badge').className = isPaused ? 'px-2 py-0.5 rounded-full bg-amberBrand text-white font-black text-[10px] uppercase' : 'px-2 py-0.5 rounded-full bg-emeraldBrand text-white font-black text-[10px] uppercase';
+            document.getElementById('pf-timer-icon').className = isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+            document.getElementById('pf-timer-lbl').textContent = isPaused ? t.resume : t.pause;
+            document.getElementById('pf-timer-btn').className = isPaused
+                ? 'btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emeraldBrand border-b-4 border-emeraldBrand-dark text-white font-black text-sm uppercase shadow-md flex items-center justify-center gap-2'
+                : 'btn-3d w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-amberBrand border-b-4 border-amberBrand-dark text-white font-black text-sm uppercase shadow-md flex items-center justify-center gap-2';
+        }
+
+        // ================= PROFILE MODAL & ACTIONS =================
+        function openQuickSwitchModal() {
+            document.getElementById('switch-modal').classList.remove('hidden');
+            renderProfilesModalList();
+        }
+        function closeQuickSwitchModal() {
+            document.getElementById('switch-modal').classList.add('hidden');
+        }
+        function renderProfilesModalList() {
+            document.getElementById('profiles-list').innerHTML = Object.values(store.profiles).map(p => {
+                const act = p.id === user.id;
+                return `<div class="p-3 rounded-2xl border-2 ${act ? 'border-blueBrand bg-blueBrand-light/40' : 'border-slate-200 bg-white'} flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-2xl">${p.avatar || '🐻'}</span>
+                        <div class="min-w-0">
+                            <div class="font-black text-sm truncate">${p.name}</div>
+                            <div class="text-[11px] font-bold text-slate-500 font-mono">${p.id} • ${p.xp || 0} XP • ${fmtDur(p.totalSeconds)}</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        ${act ? `<span class="px-2.5 py-1 rounded-xl bg-blueBrand text-white font-black text-[11px]">Active</span>`
+                              : `<button type="button" onclick="switchToProfile('${p.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-emeraldBrand hover:text-white font-black text-xs">Switch</button>
+                                 <button type="button" onclick="deleteProfile('${p.id}')" class="w-8 h-8 rounded-xl bg-roseBrand-light text-roseBrand hover:bg-roseBrand hover:text-white text-xs"><i class="fa-solid fa-trash"></i></button>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        function createNewProfile() {
+            const name = document.getElementById('new-pf-name').value.trim();
+            const avatar = document.getElementById('new-pf-avatar').value;
+            closeActiveSession();
+            const p = newProfileData(name, avatar, user.lang);
+            store.profiles[p.id] = p;
+            user = p;
+            document.getElementById('new-pf-name').value = '';
+            openNewRealSession();
+            applyLanguage();
+            renderProfilesModalList();
+            showToast(`Created ID: ${user.id}`);
+        }
+        function switchToProfile(id) {
+            if (!store.profiles[id]) return;
+            closeActiveSession();
+            user = store.profiles[id];
+            openNewRealSession();
+            applyLanguage();
+            renderProfilesModalList();
+            showToast(`Switched to ${user.id}`);
+        }
+        function deleteProfile(id) {
+            if (id === user.id) return;
+            delete store.profiles[id];
+            localStorage.setItem(MASTER_KEY, JSON.stringify(store));
+            renderProfilesModalList();
+            showToast(`Deleted ${id}`);
+        }
+        function deleteSession(sessionId) {
+            if (sessionId === activeSessionId) return showToast('Cannot delete active session');
+            user.realLoginHistory = user.realLoginHistory.filter(s => s.sessionId !== sessionId);
+            persistStore();
+            renderProfileView();
+        }
+        function clearEndedSessions() {
+            user.realLoginHistory = user.realLoginHistory.filter(s => s.sessionId === activeSessionId);
+            persistStore();
+            renderProfileView();
+            showToast('Cleared saved sessions');
+        }
+        function exportBackupCode() {
+            const code = btoa(unescape(encodeURIComponent(JSON.stringify(user))));
+            document.getElementById('sync-code-box').value = code;
+            copyText(code, `Copied backup code for ${user.id}!`);
+        }
+        function importBackupCode() {
+            const raw = document.getElementById('sync-code-box').value.trim();
+            if (!raw) return;
+            try {
+                const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
+                if (!parsed || !parsed.id) throw new Error();
+                closeActiveSession();
+                store.profiles[parsed.id] = parsed;
+                user = parsed;
+                openNewRealSession();
+                applyLanguage();
+                renderProfilesModalList();
+                showToast(`Restored ${user.id}!`);
+            } catch (e) {
+                showToast('Invalid backup code!');
+            }
+        }
+
+        // ================= LANGUAGE & VIEW SWITCHER =================
+        function setLanguage(lang) { user.lang = lang; persistStore(); applyLanguage(); }
+        function applyLanguage() {
+            const l = user.lang, t = I18N[l];
+            ['vi','en','ja'].forEach(c => {
+                document.getElementById(`lang-${c}`).className = c === l
+                    ? 'px-2 py-1 rounded-lg text-[11px] sm:text-xs font-black bg-white text-blueBrand shadow-sm'
+                    : 'px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold text-slate-500';
+            });
+            document.getElementById('lbl-nav-learn').textContent = t.navLearn;
+            document.getElementById('lbl-nav-pinyin').textContent = t.navPinyin;
+            document.getElementById('lbl-nav-vocab').textContent = t.navVocab;
+            document.getElementById('lbl-nav-ai').textContent = t.navAI;
+            document.getElementById('lbl-nav-profile').textContent = t.navProfile;
+            document.getElementById('lbl-sb-switch').textContent = t.sbSwitch;
+            document.getElementById('lbl-hero-msg').textContent = t.heroMsg;
+            document.getElementById('lbl-pinyin-title').textContent = t.pinyinTitle;
+            document.getElementById('lbl-pinyin-sub').textContent = t.pinyinSub;
+            document.getElementById('lbl-board-title').textContent = t.boardTitle;
+            document.getElementById('lbl-tone-listen').textContent = t.toneListen;
+            document.getElementById('lbl-vocab-title').textContent = t.vocabTitle;
+            document.getElementById('lbl-vocab-sub').textContent = t.vocabSub;
+            document.getElementById('lbl-prev').textContent = t.prev;
+            document.getElementById('lbl-next').textContent = t.next;
+            document.getElementById('lbl-ai-title').textContent = t.aiTitle;
+            document.getElementById('lbl-ai-sub').textContent = t.aiSub;
+            document.getElementById('lbl-pf-manage').textContent = t.pfManage;
+            document.getElementById('lbl-pf-time').textContent = t.pfTime;
+            document.getElementById('lbl-pf-lessons').textContent = t.pfLessons;
+            document.getElementById('lbl-pf-sessions').textContent = t.pfSessions;
+            document.getElementById('lbl-hist-title').textContent = t.histTitle;
+            document.getElementById('ht-sessions').textContent = t.tabSessions;
+            document.getElementById('ht-daily').textContent = t.tabDaily;
+            document.getElementById('lbl-modal-acc').innerHTML = `<i class="fa-solid fa-users text-blueBrand mr-2"></i>${t.modalAcc}`;
+
+            document.getElementById('sb-avatar').textContent = user.avatar;
+            document.getElementById('sb-name').textContent = user.name;
+            document.getElementById('sb-id').textContent = user.id;
+            document.getElementById('hdr-id').textContent = user.id;
+            document.getElementById('stat-streak').textContent = user.streak || 1;
+            document.getElementById('stat-xp').textContent = user.xp || 0;
+            document.getElementById('stat-hearts').textContent = user.hearts || 0;
+
+            updateTimerButtons();
+            renderPath();
+            renderPinyin();
+            renderFlashcard();
+            renderRoleplayUI();
+            renderProfileView();
+        }
+
+        function switchView(v) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${v}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => b.className = 'nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 border-transparent text-slate-500 hover:bg-slate-100 font-extrabold text-[10px] md:text-sm transition-all');
+            document.getElementById(`nav-${v}`).className = 'nav-btn flex flex-col md:flex-row items-center gap-1 md:gap-3 px-2 py-2 md:px-4 md:py-3 rounded-2xl border-2 border-blueBrand bg-blueBrand-light/50 text-blueBrand-dark font-extrabold text-[10px] md:text-sm transition-all';
+            if (v === 'profile') renderProfileView();
+        }
+
+        function refillHearts() {
+            user.hearts = 5;
+            persistStore();
+            applyLanguage();
+            showToast('❤️❤️❤️❤️❤️ (5/5)');
+        }
+
+        // ================= PROFILE VIEW & LOGIN HISTORY =================
+        function setHistoryTab(tab) {
+            historyTab = tab;
+            document.getElementById('ht-sessions').className = tab === 'sessions' ? 'px-3 py-1 rounded-lg text-xs font-black bg-white text-blueBrand shadow-sm' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-500';
+            document.getElementById('ht-daily').className = tab === 'daily' ? 'px-3 py-1 rounded-lg text-xs font-black bg-white text-blueBrand shadow-sm' : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-500';
+            renderProfileView();
+        }
+        function renderProfileView() {
+            const t = I18N[user.lang];
+            document.getElementById('pf-avatar').textContent = user.avatar;
+            document.getElementById('pf-name').textContent = user.name;
+            document.getElementById('pf-id').textContent = user.id;
+            document.getElementById('pf-total-time').textContent = fmtDur(user.totalSeconds);
+            document.getElementById('pf-xp').textContent = user.xp || 0;
+            document.getElementById('pf-lessons').textContent = `${(user.completedLessons || []).length} / 18`;
+            const listData = user.realLoginHistory || [];
+            document.getElementById('pf-sessions-count').textContent = listData.length;
+
+            const box = document.getElementById('history-list');
+            if (historyTab === 'sessions') {
+                box.innerHTML = listData.map(s => {
+                    const isAct = s.sessionId === activeSessionId;
+                    return `<div class="p-3.5 rounded-2xl border-2 ${isAct ? 'border-emeraldBrand/50 bg-emeraldBrand-light/30' : 'border-slate-200 bg-slate-50'} flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ${isAct ? 'bg-emeraldBrand text-white' : 'bg-slate-200 text-slate-600'} flex items-center justify-center shrink-0"><i class="fa-regular fa-clock"></i></div>
+                            <div class="min-w-0">
+                                <div class="font-black text-sm text-slate-900 flex items-center gap-2 flex-wrap">
+                                    <span>${s.dateStr}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${isAct ? 'bg-emeraldBrand text-white' : 'bg-slate-200 text-slate-600'}">${isAct ? t.statusActive : t.statusEnded}</span>
+                                </div>
+                                <div class="text-xs font-bold text-slate-500 font-mono mt-0.5">${s.loginAt} → <span id="send-${s.sessionId}">${s.lastActiveAt}</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span id="sdur-${s.sessionId}" class="font-mono font-black text-sm text-blueBrand-dark">${fmtDur(s.durationSeconds)}</span>
+                            ${isAct ? '' : `<button type="button" onclick="deleteSession('${s.sessionId}')" class="w-8 h-8 rounded-xl bg-roseBrand-light text-roseBrand hover:bg-roseBrand hover:text-white text-xs"><i class="fa-solid fa-trash"></i></button>`}
+                        </div>
+                    </div>`;
+                }).join('');
+            } else {
+                const groups = {};
+                listData.forEach(s => {
+                    if (!groups[s.dateStr]) groups[s.dateStr] = { date: s.dateStr, count: 0, sec: 0 };
+                    groups[s.dateStr].count += 1;
+                    groups[s.dateStr].sec += (s.durationSeconds || 0);
+                });
+                box.innerHTML = Object.values(groups).map(g => `<div class="p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <div>
+                        <div class="font-black text-base text-slate-900">${g.date}</div>
+                        <div class="text-xs font-bold text-slate-500">${g.count} sessions</div>
+                    </div>
+                    <div class="font-mono font-black text-base text-blueBrand-dark">${fmtDur(g.sec)}</div>
+                </div>`).join('');
+            }
+        }
+
+        // ================= LEARNING PATH & LESSON ENGINE =================
+        let curLesson = null, builtWords = [], pairState = { left: null, matched: 0, total: 0 };
+        function renderPath() {
+            const l = user.lang;
+            document.getElementById('path-container').innerHTML = UNITS.map(u => {
+                const colorMap = {
+                    emeraldBrand: 'bg-emeraldBrand border-emeraldBrand-dark',
+                    blueBrand: 'bg-blueBrand border-blueBrand-dark',
+                    amberBrand: 'bg-amberBrand border-amberBrand-dark',
+                    indigoBrand: 'bg-indigoBrand border-indigoBrand-dark',
+                    roseBrand: 'bg-roseBrand border-roseBrand-dark'
+                };
+                return `<section class="space-y-4">
+                    <div class="${colorMap[u.color] || 'bg-emeraldBrand border-emeraldBrand-dark'} border-b-4 rounded-3xl p-4 sm:p-5 text-white font-black text-base sm:text-lg shadow-sm">${u.title[l]}</div>
+                    <div class="flex flex-col items-center gap-5">${u.lessons.map((les, idx) => {
+                        const done = (user.completedLessons || []).includes(les.id);
+                        const offset = idx === 1 ? 'translate-x-10' : idx === 2 ? '-translate-x-10' : 'translate-x-0';
+                        return `<div class="flex flex-col items-center ${offset}">
+                            <button type="button" onclick="startLesson('${les.id}')" class="btn-3d w-18 h-18 w-[74px] h-[74px] rounded-full border-b-[6px] ${done ? 'bg-amberBrand border-amberBrand-dark text-white' : 'bg-emeraldBrand border-emeraldBrand-dark text-white ring-8 ring-emeraldBrand-light'} flex items-center justify-center text-2xl shadow-md">
+                                <i class="fa-solid ${done ? 'fa-check' : les.icon}"></i>
+                            </button>
+                            <span class="mt-2 text-xs font-extrabold text-slate-800 text-center">${les.title[l]}</span>
+                        </div>`;
+                    }).join('')}</div>
+                </section>`;
+            }).join('');
+        }
+
+        function startLesson(id) {
+            let found = null;
+            UNITS.forEach(u => { const f = u.lessons.find(x => x.id === id); if (f) found = f; });
+            if (!found) return;
+            curLesson = { id: found.id, qs: found.qs, idx: 0, sel: null, answered: false };
+            document.getElementById('lesson-stage').classList.remove('hidden');
+            renderQuestion();
+        }
+        function exitLesson() {
+            curLesson = null;
+            document.getElementById('lesson-stage').classList.add('hidden');
+            applyLanguage();
+        }
+        function renderQuestion() {
+            const q = curLesson.qs[curLesson.idx], l = user.lang, t = I18N[l];
+            curLesson.sel = null; curLesson.answered = false; builtWords = [];
+            document.getElementById('lesson-prog').style.width = `${Math.max(15, Math.round((curLesson.idx / curLesson.qs.length) * 100))}%`;
+            document.getElementById('lesson-hearts').textContent = user.hearts;
+            document.getElementById('lesson-fb').classList.add('hidden');
+            document.getElementById('lesson-footer').className = 'border-t-2 border-slate-200 bg-white px-4 py-4';
+            const btn = document.getElementById('lesson-act-btn');
+            btn.disabled = true; btn.textContent = t.btnCheck;
+            btn.className = 'btn-3d w-full sm:w-auto sm:min-w-[180px] ml-auto py-3.5 px-8 rounded-2xl bg-slate-200 border-b-4 border-slate-300 text-slate-400 font-black uppercase';
+
+            const body = document.getElementById('lesson-body');
+            if (q.type === 'listen') {
+                setTimeout(() => speakTaiwan(q.audio, 1.0), 150);
+                body.innerHTML = `<div class="space-y-6 animate-pop">
+                    <div class="flex justify-center gap-4">
+                        <button type="button" onclick="speakTaiwan('${q.audio}',1.0)" class="btn-3d w-24 h-24 rounded-3xl bg-blueBrand border-b-[6px] border-blueBrand-dark text-white text-4xl"><i class="fa-solid fa-volume-high"></i></button>
+                        <button type="button" onclick="speakTaiwan('${q.audio}',0.65)" class="btn-3d w-16 h-16 rounded-2xl bg-blueBrand-light border-b-4 border-blueBrand/40 text-blueBrand-dark flex flex-col items-center justify-center"><i class="fa-solid fa-turtle text-xl"></i><span class="text-[10px] font-black">0.65x</span></button>
+                    </div>
+                    <div class="grid gap-3">${q.opts.map((o, i) => `<button type="button" onclick="pickOpt(${i},'${o.tc}')" id="opt-${i}" class="opt-b btn-3d w-full p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white flex justify-between items-center font-extrabold"><div><span class="font-tc font-black text-2xl mr-2">${o.tc}</span><span class="text-sm text-blueBrand">${o.py}</span></div><span class="text-sm text-slate-500">${o.m[l]}</span></button>`).join('')}</div>
+                </div>`;
+            } else if (q.type === 'culture') {
+                body.innerHTML = `<div class="space-y-5 animate-pop">
+                    <h3 class="text-xl font-black">${q.prompt[l]}</h3>
+                    <div class="text-center bg-slate-50 border-2 rounded-3xl p-5"><div class="font-tc font-black text-5xl">${q.tc}</div><div class="text-sm font-black text-blueBrand mt-1">${q.py}</div></div>
+                    <div class="grid gap-3">${q.opts.map((o, i) => `<button type="button" onclick="pickOpt(${i},'')" id="opt-${i}" class="opt-b btn-3d w-full p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white font-extrabold text-left">${o.text[l]}</button>`).join('')}</div>
+                </div>`;
+            } else if (q.type === 'pair') {
+                pairState = { left: null, matched: 0, total: q.pairs.length };
+                const rights = [...q.pairs].map(x => x[1]).sort(() => Math.random() - 0.5);
+                body.innerHTML = `<div class="space-y-5 animate-pop">
+                    <h3 class="text-lg font-black text-center">Ghép cặp từ tương ứng (Matching Pairs)</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-2.5">${q.pairs.map((p, i) => `<button type="button" onclick="tapLeftPair(${i},'${p[0]}','${p[1]}')" id="pl-${i}" class="btn-3d w-full p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white font-tc font-black text-xl">${p[0]}</button>`).join('')}</div>
+                        <div class="space-y-2.5">${rights.map((r, i) => `<button type="button" onclick="tapRightPair(${i},'${r}')" id="pr-${i}" class="btn-3d w-full p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white font-bold text-sm">${r}</button>`).join('')}</div>
+                    </div>
+                </div>`;
+            } else {
+                body.innerHTML = `<div class="space-y-6 animate-pop">
+                    <div class="bg-blueBrand-light/50 border-2 border-blueBrand/30 rounded-2xl p-4 font-extrabold text-lg">${q.m[l]}</div>
+                    <div id="wb-target" class="min-h-[70px] p-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-wrap gap-2"></div>
+                    <div class="flex flex-wrap justify-center gap-2.5">${q.bank.map((w, i) => `<button type="button" onclick="addWord(${i},'${w}')" id="wbb-${i}" class="btn-3d px-4 py-2 rounded-2xl border-2 border-b-4 border-slate-200 bg-white font-tc font-black text-lg">${w}</button>`).join('')}</div>
+                </div>`;
+            }
+        }
+        function pickOpt(i, tc) {
+            if (curLesson.answered) return;
+            if (tc) speakTaiwan(tc, 0.95);
+            curLesson.sel = i;
+            document.querySelectorAll('.opt-b').forEach((e, idx) => e.className = idx === i
+                ? 'opt-b btn-3d w-full p-4 rounded-2xl border-2 border-b-4 border-blueBrand bg-blueBrand-light/50 flex justify-between items-center font-extrabold text-left'
+                : 'opt-b btn-3d w-full p-4 rounded-2xl border-2 border-b-4 border-slate-200 bg-white flex justify-between items-center font-extrabold text-left');
+            enableActBtn();
+        }
+        function addWord(i, w) {
+            if (curLesson.answered) return;
+            speakTaiwan(w, 0.95);
+            builtWords.push(w);
+            document.getElementById(`wbb-${i}`).disabled = true;
+            document.getElementById(`wbb-${i}`).classList.add('opacity-30');
+            document.getElementById('wb-target').innerHTML = builtWords.map(x => `<span class="px-4 py-2 rounded-2xl bg-white border-2 border-blueBrand font-tc font-black text-lg">${x}</span>`).join('');
+            enableActBtn();
+        }
+        function tapLeftPair(idx, tc, ans) {
+            speakTaiwan(tc, 0.95);
+            pairState.left = { idx, ans };
+        }
+        function tapRightPair(idx, val) {
+            if (!pairState.left) return;
+            if (pairState.left.ans === val) {
+                document.getElementById(`pl-${pairState.left.idx}`).className = 'w-full p-4 rounded-2xl border-2 border-emeraldBrand bg-emeraldBrand-light text-emeraldBrand-dark font-tc font-black text-xl opacity-50';
+                document.getElementById(`pr-${idx}`).className = 'w-full p-4 rounded-2xl border-2 border-emeraldBrand bg-emeraldBrand-light text-emeraldBrand-dark font-bold text-sm opacity-50';
+                document.getElementById(`pl-${pairState.left.idx}`).disabled = true;
+                document.getElementById(`pr-${idx}`).disabled = true;
+                pairState.matched++;
+                pairState.left = null;
+                if (pairState.matched === pairState.total) { curLesson.sel = 'PAIR_OK'; enableActBtn(); }
+            } else {
+                showToast('Try again!');
+            }
+        }
+        function enableActBtn() {
+            const b = document.getElementById('lesson-act-btn');
+            b.disabled = false;
+            b.className = 'btn-3d w-full sm:w-auto sm:min-w-[180px] ml-auto py-3.5 px-8 rounded-2xl bg-emeraldBrand border-b-4 border-emeraldBrand-dark text-white font-black uppercase shadow-md';
+        }
+        function handleLessonAction() {
+            const q = curLesson.qs[curLesson.idx], t = I18N[user.lang];
+            if (!curLesson.answered) {
+                curLesson.answered = true;
+                let ok = false, ans = '';
+                if (q.type === 'listen' || q.type === 'culture') {
+                    const r = q.opts.find(o => o.ok);
+                    ok = Boolean(q.opts[curLesson.sel] && q.opts[curLesson.sel].ok);
+                    ans = r.tc ? `${r.tc} (${r.py})` : r.text[user.lang];
+                } else if (q.type === 'pair') {
+                    ok = curLesson.sel === 'PAIR_OK';
+                } else {
+                    ok = builtWords.join('') === q.target;
+                    ans = q.target;
+                }
+                const fb = document.getElementById('lesson-fb'); fb.classList.remove('hidden');
+                const btn = document.getElementById('lesson-act-btn'); btn.textContent = t.btnNext;
+                if (ok) {
+                    document.getElementById('lesson-footer').className = 'border-t-2 border-emeraldBrand bg-emeraldBrand-light px-4 py-4';
+                    fb.innerHTML = `<span class="text-emeraldBrand-dark font-black text-base"><i class="fa-solid fa-check mr-2"></i>${t.okMsg}</span>`;
+                } else {
+                    user.hearts = Math.max(0, user.hearts - 1);
+                    persistStore();
+                    document.getElementById('lesson-hearts').textContent = user.hearts;
+                    document.getElementById('lesson-footer').className = 'border-t-2 border-roseBrand bg-roseBrand-light px-4 py-4';
+                    fb.innerHTML = `<span class="text-roseBrand-dark font-black text-base"><i class="fa-solid fa-xmark mr-2"></i>${t.badMsg} ${ans}</span>`;
+                    btn.className = 'btn-3d w-full sm:w-auto sm:min-w-[180px] ml-auto py-3.5 px-8 rounded-2xl bg-roseBrand border-b-4 border-roseBrand-dark text-white font-black uppercase';
+                }
+            } else {
+                curLesson.idx++;
+                if (curLesson.idx < curLesson.qs.length) renderQuestion();
+                else {
+                    user.xp += 20;
+                    if (!user.completedLessons.includes(curLesson.id)) user.completedLessons.push(curLesson.id);
+                    persistStore();
+                    exitLesson();
+                    showToast('🏆 +20 XP!');
+                }
+            }
+        }
+
+        // ================= PINYIN & TONE MINI-GAME =================
+        let boardTab = 'initials', toneAnswer = 1;
+        function renderPinyin() {
+            document.getElementById('tones-grid').innerHTML = TONES.map(t => `<div class="bg-white border-2 border-b-4 border-slate-200 rounded-3xl p-4 text-center">
+                <div class="font-tc font-black text-4xl">${t.tc}</div>
+                <div class="font-black text-blueBrand mt-1">${t.py}</div>
+                <div class="text-xs font-bold text-slate-600 mt-1">${t.m[user.lang]}</div>
+                <div class="flex gap-1.5 mt-3">
+                    <button type="button" onclick="speakTaiwan('${t.tc}',1.0)" class="btn-3d flex-1 py-2 rounded-xl bg-blueBrand text-white text-xs"><i class="fa-solid fa-volume-high"></i></button>
+                    <button type="button" onclick="speakTaiwan('${t.tc}',0.65)" class="btn-3d px-3 py-2 rounded-xl bg-blueBrand-light text-blueBrand-dark text-xs"><i class="fa-solid fa-turtle"></i></button>
+                </div>
+            </div>`).join('');
+            renderBoard();
+        }
+        function playToneQuizAudio() {
+            toneAnswer = Math.floor(Math.random() * 4) + 1;
+            const item = TONES.find(x => x.t === toneAnswer);
+            speakTaiwan(item.tc, 0.9);
+            document.getElementById('tone-game-fb').textContent = '';
+        }
+        function guessTone(g) {
+            const fb = document.getElementById('tone-game-fb');
+            if (g === toneAnswer) {
+                fb.textContent = `✅ Correct! Tone ${toneAnswer} (${TONES[toneAnswer-1].py})`;
+                fb.className = 'text-xs font-black mt-1 text-emeraldBrand-dark';
+            } else {
+                fb.textContent = `❌ It was Tone ${toneAnswer} (${TONES[toneAnswer-1].py})`;
+                fb.className = 'text-xs font-black mt-1 text-roseBrand-dark';
+            }
+        }
+        function switchBoard(tab) {
+            boardTab = tab;
+            document.getElementById('btn-tab-init').className = tab === 'initials' ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-blueBrand text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500';
+            document.getElementById('btn-tab-fin').className = tab === 'finals' ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-blueBrand text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500';
+            renderBoard();
+        }
+        function renderBoard() {
+            const arr = boardTab === 'initials' ? INITIALS : FINALS;
+            document.getElementById('board-grid').innerHTML = arr.map((it, i) => `<button type="button" onclick="tapBoard(${i})" class="btn-3d bg-slate-50 hover:bg-blueBrand-light border-2 border-b-4 border-slate-200 rounded-2xl p-2.5 text-center"><div class="font-black text-lg text-blueBrand-dark">${it.sym}</div><div class="text-[11px] font-bold text-slate-500">${it.ex}</div></button>`).join('');
+        }
+        function tapBoard(i) {
+            const it = (boardTab === 'initials' ? INITIALS : FINALS)[i];
+            speakTaiwan(it.ex.split(' ')[0], 0.85);
+            document.getElementById('pt-sym').textContent = it.sym;
+            document.getElementById('pt-ex').textContent = it.ex;
+            document.getElementById('pt-tip').textContent = it.tip[user.lang];
+        }
+
+        // ================= 3D FLASHCARDS =================
+        let fcIdx = 0, fcFlip = false;
+        function renderFlashcard() {
+            const c = FLASHCARDS[fcIdx];
+            document.getElementById('fc-unit').textContent = `Unit ${c.u}`;
+            document.getElementById('fc-idx').textContent = `${fcIdx + 1} / ${FLASHCARDS.length}`;
+            document.getElementById('fc-tc').textContent = c.tc;
+            document.getElementById('fc-py').textContent = c.py;
+            document.getElementById('fc-mean').textContent = c.m[user.lang];
+            document.getElementById('fc-extc').textContent = c.extc;
+            document.getElementById('fc-expy').textContent = c.expy;
+            document.getElementById('fc-extr').textContent = c.extr[user.lang];
+        }
+        function flipCard() { fcFlip = !fcFlip; document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlip); }
+        function nextCard() { fcIdx = (fcIdx + 1) % FLASHCARDS.length; fcFlip = false; document.getElementById('fc-inner').classList.remove('rotate-y-180'); renderFlashcard(); }
+        function prevCard() { fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length; fcFlip = false; document.getElementById('fc-inner').classList.remove('rotate-y-180'); renderFlashcard(); }
+
+        // ================= AI CENTER (Roleplay + Voice + Breakdown) =================
+        let activeRp = 'boba', rpLog = [];
+        function switchAITab(tab) {
+            document.getElementById('ai-panel-rp').classList.toggle('hidden', tab !== 'rp');
+            document.getElementById('ai-panel-bd').classList.toggle('hidden', tab !== 'bd');
+            document.getElementById('ai-tab-rp').className = tab === 'rp' ? 'px-4 py-2 rounded-xl text-xs font-black bg-white text-indigoBrand shadow-sm' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600';
+            document.getElementById('ai-tab-bd').className = tab === 'bd' ? 'px-4 py-2 rounded-xl text-xs font-black bg-white text-indigoBrand shadow-sm' : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600';
+        }
+        function openAISettings() { document.getElementById('ai-modal').classList.remove('hidden'); document.getElementById('gemini-key-input').value = user.geminiApiKey || ''; }
+        function closeAISettings() { document.getElementById('ai-modal').classList.add('hidden'); }
+        function saveGeminiKey(k) { user.geminiApiKey = k; persistStore(); closeAISettings(); showToast('Saved Gemini AI key!'); }
+
+        function renderRoleplayUI() {
+            document.getElementById('rp-scenarios').innerHTML = ROLEPLAY.map(s => `<button type="button" onclick="activeRp='${s.id}';resetRp()" class="btn-3d px-3.5 py-2 rounded-2xl border-2 border-b-4 font-extrabold text-xs shrink-0 ${s.id === activeRp ? 'border-indigoBrand bg-indigoBrand-light text-indigoBrand-dark' : 'border-slate-200 bg-white'}">${s.icon} ${s.name[user.lang]}</button>`).join('');
+            if (!rpLog.length) resetRp(); else drawRpChat();
+        }
+        function resetRp() {
+            const s = ROLEPLAY.find(x => x.id === activeRp);
+            rpLog = [{ role: 'ai', tc: s.open.tc, py: s.open.py, t: s.open.t[user.lang] }];
+            document.getElementById('rp-chips').innerHTML = s.open.chips.map(c => `<button type="button" onclick="sendRp('${c}')" class="btn-3d px-3 py-2 rounded-xl bg-white border-2 border-b-4 border-slate-200 font-tc font-black text-xs shrink-0">${c}</button>`).join('');
+            drawRpChat();
+        }
+        function drawRpChat() {
+            document.getElementById('rp-chat').innerHTML = rpLog.map(m => m.role === 'ai'
+                ? `<div class="flex gap-2.5"><div class="w-8 h-8 rounded-xl bg-indigoBrand text-white font-black text-xs flex items-center justify-center shrink-0">AI</div><div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex-1"><div class="flex items-start justify-between gap-2"><div class="font-tc font-black text-base">${m.tc}</div><button type="button" onclick="speakTaiwan('${m.tc}',0.95)" class="text-blueBrand"><i class="fa-solid fa-volume-high"></i></button></div><div class="text-xs font-bold text-blueBrand">${m.py || ''}</div><div class="text-xs font-semibold text-slate-500 mt-1">${m.t || ''}</div></div></div>`
+                : `<div class="flex justify-end"><div class="bg-emeraldBrand text-white rounded-2xl px-4 py-2 font-tc font-black text-sm">${m.tc}</div></div>`
+            ).join('');
+        }
+        function handleRpSubmit(e) { e.preventDefault(); const i = document.getElementById('rp-input'); if (!i.value.trim()) return; sendRp(i.value.trim()); i.value = ''; }
+        async function sendRp(msg) {
+            rpLog.push({ role: 'user', tc: msg });
+            drawRpChat();
+            let reply = { tc: '好的，沒問題！請稍等一下喔！', py: 'Hǎo de, méi wèntí! Qǐng shāoděng yīxià ō!', t: user.lang === 'en' ? 'Sure, one moment please!' : user.lang === 'ja' ? 'はい、少々お待ちください！' : 'Vâng, chờ một chút nhé!' };
+            if ((user.geminiApiKey || '').length > 10) {
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(user.geminiApiKey)}`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: `You are a Taiwan clerk in "${activeRp}". Student said: "${msg}". Reply strictly in JSON: {"tc":"...","py":"...","t":"meaning in ${user.lang}"}` }] }], generationConfig: { responseMimeType: 'application/json' } })
+                    });
+                    if (res.ok) { const d = await res.json(); const txt = d?.candidates?.[0]?.content?.parts?.[0]?.text; if (txt) reply = JSON.parse(txt); }
+                } catch (e) {}
+            }
+            rpLog.push({ role: 'ai', ...reply });
+            drawRpChat();
+            speakTaiwan(reply.tc, 0.95);
+        }
+        function startVoiceInput() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return showToast('Browser does not support Speech Recognition');
+            const rec = new SR();
+            rec.lang = 'zh-TW';
+            rec.onresult = (e) => { document.getElementById('rp-input').value = e.results[0][0].transcript; };
+            rec.start();
+            showToast('Listening (zh-TW)...');
+        }
+        function analyzeCharacter() {
+            const ch = document.getElementById('bd-input').value.trim().charAt(0);
+            const info = CHAR_DICT[ch];
+            const box = document.getElementById('bd-result');
+            if (info) {
+                box.innerHTML = `<div class="flex items-center gap-3"><div class="font-tc font-black text-4xl text-indigoBrand">${ch}</div><div><div class="font-black text-blueBrand">${info.py}</div><div class="text-xs text-slate-600">${info.parts}</div></div></div><div class="text-sm font-bold text-slate-800">${info.note[user.lang]}</div>`;
+            } else {
+                box.innerHTML = `<div class="text-sm font-bold text-slate-600">Chữ 「${ch}」 hiện chưa có trong từ điển offline. Hãy thử: <b>好</b>, <b>奶</b>, <b>喝</b>, <b>站</b> hoặc nhập Gemini API Key!</div>`;
+            }
+        }
+
+        // ================= BOOT =================
+        window.addEventListener('DOMContentLoaded', () => {
+            openNewRealSession();
+            applyLanguage();
+            switchView('learn');
+            startTimerLoop();
+        });
+    </script>
+</body>
+</html>
